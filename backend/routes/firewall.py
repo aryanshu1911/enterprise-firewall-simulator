@@ -1,0 +1,37 @@
+
+from pathlib import Path
+
+from fastapi import APIRouter, HTTPException
+
+from firewall_engine.firewall_reader import (
+    FirewallReader,
+    FirewallParseError
+)
+
+from backend.schemas.firewall import FirewallSnapshot
+
+router = APIRouter(prefix="/api/v1/firewall", tags=["Firewall"])
+
+reader = FirewallReader()
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+FIREWALL_OUTPUT = PROJECT_ROOT / "data" / "nftables_sample.txt"
+
+
+@router.get("/counters", response_model=FirewallSnapshot)
+def get_firewall_counters():
+    try:
+        raw_output = FIREWALL_OUTPUT.read_text(encoding="utf-8")
+        return reader.get_snapshot(raw_output)
+
+    except FileNotFoundError:
+        raise HTTPException(
+            status_code=404,
+            detail="Firewall output file not found."
+        )
+
+    except FirewallParseError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=str(exc)
+        )
