@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme {
+  --color-soc-canvas: #080e1c;
+  --color-soc-base: #0b1120;
+  --color-soc-surface: #0f172a;
+  --color-soc-elevated: #131d33;
+  --color-soc-border: #1e293b;
+  --color-soc-border-strong: #2c3b55;
+  --color-soc-text: #e2e8f0;
+  --color-soc-text-secondary: #94a3b8;
+  --color-soc-text-muted: #64748b;
+  --color-soc-accent: #38bdf8;
+  --color-soc-accent-muted: #0ea5e9;
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    border-color: var(--color-soc-border);
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-soc-base);
+    color: var(--color-soc-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle dark scrollbars for SOC panels */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0b1120;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}

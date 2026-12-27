@@ -1,0 +1,8 @@
+# Exclude dependency lockfiles from language statistics
+dashboard/package-lock.json linguist-generated=true
+
+# Exclude generated frontend build output
+dashboard/dist/** linguist-generated=true
+
+# Exclude installed dependencies from language statistics
+dashboard/node_modules/** linguist-vendored=true
