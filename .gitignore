@@ -24,6 +24,7 @@ Thumbs.db
 *.log
 *.tmp
 
-# Local databases
-*.db
-*.sqlite3
+# SQLite runtime database files
+data/*.db
+data/*.db-wal
+data/*.db-shm

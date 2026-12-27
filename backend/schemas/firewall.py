@@ -62,3 +62,15 @@ class FirewallRuleResponse(BaseModel):
     destination_port: Optional[int]
     priority: int
     
+
+class TrafficEventResponse(BaseModel):
+    id: int
+    source_ip: str
+    destination_ip: str
+    protocol: Literal["tcp", "udp", "icmp"]
+    destination_port: Optional[int]
+    decision: Literal["ALLOW", "DENY"]
+    rule_id: Optional[str]
+    rule_name: str
+    reason: str
+    timestamp: str

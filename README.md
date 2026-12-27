@@ -1,50 +1,38 @@
 # Enterprise Firewall & Network Infrastructure Security Simulator
 
-A hybrid cybersecurity project that simulates an enterprise network environment and demonstrates network segmentation, firewall enforcement, traffic monitoring and security-policy validation.
+A cybersecurity project that simulates an enterprise network environment and demonstrates network segmentation, firewall enforcement, access-control policies and traffic monitoring.
 
 ## Project Overview
 
-The project uses an isolated Linux network environment to simulate different enterprise network zones and enforce traffic policies using nftables.
+The project combines isolated Linux network namespaces and nftables with a Python-based policy engine and FastAPI backend to simulate and monitor enterprise firewall operations.
 
-A Python-based monitoring component parses firewall rule counters to extract packet and byte statistics. These statistics provide the foundation for a future monitoring dashboard and security-event analysis system.
+## Implemented Features
 
-## Current Implementation
-
-- Isolated Linux network namespaces representing WAN, LAN, DMZ, administration and firewall zones.
-- nftables-based stateful packet filtering.
-- Default-deny forwarding policy.
-- Explicit LAN-to-DMZ TCP port 8080 access rule.
-- Python firewall-counter parser.
-- Automated unit and integration tests using pytest.
+- Isolated network zones: WAN, LAN, DMZ, ADMIN and FW.
+- nftables-based stateful packet filtering with a default-deny policy.
+- Python firewall policy engine with priority-based rule evaluation.
+- Dynamic firewall rule management through REST APIs.
+- Packet evaluation with ALLOW/DENY decisions.
+- SQLite-based persistent traffic event logging.
+- Traffic history API with filtering and pagination.
+- Automated testing using pytest.
 
 ## Technology Stack
 
 | Component | Technology |
 |---|---|
-| Firewall enforcement | Linux nftables |
-| Network simulation | Linux network namespaces |
-| Programming language | Python 3.13 |
+| Language | Python 3.13 |
+| Backend | FastAPI, Pydantic |
+| Database | SQLite |
+| Firewall | Linux nftables |
+| Network Simulation | Linux network namespaces |
 | Testing | pytest |
-| Development environment | Windows 11, Antigravity IDE |
-| Firewall environment | Kali Linux |
 
 ## Network Security Policy
 
-The simulated firewall currently implements:
+The simulated firewall implements stateful packet filtering, explicit LAN-to-DMZ and LAN-to-WAN TCP port 8080 access rules, NAT and a default-deny forwarding policy.
 
-1. Established and related connections are permitted.
-2. LAN-to-DMZ TCP traffic on port 8080 is explicitly permitted.
-3. Other forwarded traffic is dropped by the default-deny policy.
-
-The firewall rules are applied inside the dedicated `fw` network namespace, not the Kali root network namespace.
-
-## Testing
-
-The Python firewall parser currently has:
-- 8 unit tests.
-- 1 integration test using captured nftables output from Kali Linux.
-
-All 9 tests passed during the initial verification.
+The nftables rules operate inside a dedicated firewall namespace, isolated from the host network.
 
 ## Project Structure
 
@@ -52,6 +40,7 @@ All 9 tests passed during the initial verification.
 enterprise-firewall-simulator/
 ├── backend/
 ├── dashboard/
+├── data/
 ├── database/
 ├── detection/
 ├── docs/
@@ -62,25 +51,29 @@ enterprise-firewall-simulator/
 └── README.md
 ```
 
+## Testing
+
+**72 automated tests passing.**
+
+Run the test suite:
+
+```bash
+python -m pytest -v
+```
+
 ## Planned Development
 
-The following components are planned and have not yet been implemented:
+- React and TypeScript monitoring dashboard.
+- Traffic analytics and anomaly detection.
+- Authentication and role-based access control.
+- Live nftables integration.
+- PostgreSQL/Supabase migration.
+- Docker-based deployment.
 
-- FastAPI backend and API endpoints.
-- Supabase PostgreSQL event storage.
-- Firewall monitoring dashboard.
-- Security-event detection and analysis.
-- Historical traffic analytics.
-- Additional firewall-policy testing and validation.
+## Security & Isolation
 
-## Security and Isolation
-
-The project is designed to operate in an isolated VirtualBox/Kali Linux lab.
-
-Project firewall rules are restricted to the dedicated firewall network namespace. Windows Defender Firewall is not modified, and the project does not intentionally scan or interfere with the host's real network.
+The network simulation runs inside an isolated Kali Linux environment using VirtualBox. Project firewall rules are restricted to the dedicated firewall namespace. Windows Defender Firewall and the host's actual network configuration are not modified.
 
 ## Project Status
 
-**Phase 1 — Network simulation and basic firewall enforcement:** Implemented.
-
-**Phase 2 — Backend, database and monitoring:** Pending.
+**Backend foundation and network simulation implemented. Dashboard, detection capabilities and production deployment are under development.**

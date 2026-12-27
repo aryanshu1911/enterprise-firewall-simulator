@@ -20,8 +20,16 @@ from backend.schemas.firewall import (
     PacketEvaluationResponse,
     FirewallRuleCreateRequest,
     FirewallRuleResponse,
+    TrafficEventResponse,
 )
 
+import logging
+from database.event_store import SQLiteEventStore
+from fastapi import APIRouter, HTTPException, status, Query
+from typing import Literal
+
+logger = logging.getLogger(__name__)
+event_store = SQLiteEventStore()
 
 router = APIRouter(prefix="/api/v1/firewall", tags=["Firewall"])
 
@@ -61,7 +69,28 @@ def evaluate_firewall_packet(packet_data: PacketEvaluationRequest):
             destination_port=packet_data.destination_port,
         )
 
-        return policy_engine.evaluate(packet)
+        result = policy_engine.evaluate(packet)
+
+        try:
+            event_store.record_event(
+                source_ip=packet.source_ip,
+                destination_ip=packet.destination_ip,
+                protocol=packet.protocol,
+                destination_port=packet.destination_port,
+                decision=result["decision"],
+                rule_id=result["rule_id"],
+                rule_name=result["rule_name"],
+                reason=result["reason"],
+            )
+
+        except Exception:
+            logger.exception("Failed to persist firewall traffic event.")
+            raise HTTPException(
+                status_code=503,
+                detail="Packet evaluated, but event persistence failed.",
+            )
+
+        return result
 
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
@@ -105,3 +134,26 @@ def delete_firewall_rule(rule_id: str):
 
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
+
+
+
+@router.get(
+    "/events",
+    response_model=list[TrafficEventResponse],
+)
+def get_firewall_events(
+    decision: Literal["ALLOW", "DENY"] | None = None,
+    source_ip: str | None = None,
+    limit: int = Query(default=50, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+):
+    try:
+        return event_store.get_events(
+            decision=decision,
+            source_ip=source_ip,
+            limit=limit,
+            offset=offset,
+        )
+
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
