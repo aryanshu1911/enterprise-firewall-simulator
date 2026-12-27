@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white" />
   <img src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white" />
   <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" />
-  <<img src="https://img.shields.io/badge/Linux-Firewall-FCC624?logo=linux&logoColor=black" />
+  <img src="https://img.shields.io/badge/Linux-nftables-FCC624?logo=linux&logoColor=black" />
 </p>
 
 ---
@@ -234,4 +234,8 @@ This project uses an isolated Kali Linux environment running inside VirtualBox.
 
 ---
 
-\<p align="center">   \<strong>Built to explore enterprise network security, firewall engineering and full-stack security monitoring.\</strong>   \<br/>   \<sub>Developed as a hands-on cybersecurity engineering project.\</sub> \</p>
+<p align="center">
+  <strong>Built to explore enterprise network security, firewall engineering and full-stack security monitoring.</strong>
+  <br/>
+  <sub>Developed as a hands-on cybersecurity engineering project.</sub>
+</p>
