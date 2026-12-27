@@ -1,9 +1,9 @@
 # 🛡️ Enterprise Firewall & Network Infrastructure Security Simulator
 
 <p align="center">
-&#x20; \<strong>A Full-Stack Enterprise Network Security & Firewall Monitoring Platform\</strong>
-&#x20; \<br/>
-&#x20; Simulating network segmentation, firewall enforcement, access-control policies and traffic monitoring in an isolated environment.
+  <strong>A Full-Stack Enterprise Network Security & Firewall Monitoring Platform</strong>
+  <br/>
+  Simulating enterprise network segmentation, firewall enforcement, access-control policies and traffic monitoring in an isolated environment.
 </p>
 
 <p align="center">
