@@ -57,11 +57,21 @@ export function Topbar({
           <span>{systemStatus.apiBaseUrl}</span>
         </div>
 
-        <StatusIndicator
-          status={systemStatus.status}
-          label={systemStatus.label}
-          detail={systemStatus.detail}
-        />
+        <div className="flex flex-col items-end justify-center">
+          <StatusIndicator
+            status={systemStatus.status}
+            label={systemStatus.label}
+            detail={systemStatus.detail}
+          />
+          {systemStatus.lastCheckedAt && (
+            <span
+              className="mt-1 hidden font-mono text-[10px] leading-none text-slate-500 tabular-nums sm:block"
+              title={`Last successful health check: ${systemStatus.lastCheckedAt}`}
+            >
+              Last OK {systemStatus.lastCheckedAt}
+            </span>
+          )}
+        </div>
       </div>
     </header>
   )
