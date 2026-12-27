@@ -4,6 +4,10 @@ from ipaddress import ip_address, ip_network
 from typing import Optional
 
 
+class DuplicateRuleError(ValueError):
+    """Raised when a firewall rule ID already exists."""
+
+
 @dataclass
 class FirewallRule:
     rule_id: str
@@ -16,9 +20,11 @@ class FirewallRule:
     priority: int = 100
 
     def __post_init__(self):
+        if not self.rule_id.strip() or not self.name.strip():
+            raise ValueError("Rule ID and name cannot be empty.")
+
         self.source = str(ip_network(self.source, strict=False))
         self.destination = str(ip_network(self.destination, strict=False))
-
         self.protocol = self.protocol.lower()
         self.action = self.action.upper()
 
@@ -28,7 +34,19 @@ class FirewallRule:
         if self.action not in ("ALLOW", "DENY"):
             raise ValueError("Action must be ALLOW or DENY.")
 
+        if (
+            not isinstance(self.priority, int)
+            or isinstance(self.priority, bool)
+            or self.priority < 0
+        ):
+            raise ValueError("Priority must be a non-negative integer.")
+
         if self.destination_port is not None:
+            if not isinstance(self.destination_port, int) or isinstance(
+                self.destination_port, bool
+            ):
+                raise ValueError("Destination port must be an integer.")
+
             if not 1 <= self.destination_port <= 65535:
                 raise ValueError("Destination port must be between 1 and 65535.")
 
@@ -52,6 +70,11 @@ class SimulatedPacket:
             raise ValueError("Unsupported packet protocol.")
 
         if self.destination_port is not None:
+            if not isinstance(self.destination_port, int) or isinstance(
+                self.destination_port, bool
+            ):
+                raise ValueError("Destination port must be an integer.")
+
             if not 1 <= self.destination_port <= 65535:
                 raise ValueError("Destination port must be between 1 and 65535.")
 
@@ -60,10 +83,41 @@ class SimulatedPacket:
 
 
 class FirewallPolicyEngine:
-    """Evaluate simulated packets against ordered firewall rules."""
+    """Manage and evaluate ordered firewall rules."""
 
     def __init__(self, rules=None):
-        self.rules = sorted(rules or [], key=lambda rule: rule.priority)
+        self.rules = []
+
+        for rule in rules or []:
+            self.add_rule(rule)
+
+    def add_rule(self, rule: FirewallRule) -> None:
+        """Add a rule while preventing duplicate IDs."""
+
+        if not isinstance(rule, FirewallRule):
+            raise TypeError("Expected a FirewallRule instance.")
+
+        if any(existing.rule_id == rule.rule_id for existing in self.rules):
+            raise DuplicateRuleError(
+                f"Rule ID already exists: {rule.rule_id}"
+            )
+
+        self.rules.append(rule)
+        self.rules.sort(key=lambda item: item.priority)
+
+    def remove_rule(self, rule_id: str) -> FirewallRule:
+        """Remove a rule by ID and return the removed rule."""
+
+        for index, rule in enumerate(self.rules):
+            if rule.rule_id == rule_id:
+                return self.rules.pop(index)
+
+        raise KeyError(f"Rule not found: {rule_id}")
+
+    def list_rules(self) -> list[FirewallRule]:
+        """Return rules in priority order."""
+
+        return list(self.rules)
 
     def evaluate(self, packet: SimulatedPacket) -> dict:
         """Return the first matching rule's decision."""
