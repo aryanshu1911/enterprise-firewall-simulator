@@ -1,10 +1,10 @@
 # 🛡️ Enterprise Firewall & Network Infrastructure Security Simulator
 
-\<p align="center">
+<p align="center">
 &#x20; \<strong>A Full-Stack Enterprise Network Security & Firewall Monitoring Platform\</strong>
 &#x20; \<br/>
 &#x20; Simulating network segmentation, firewall enforcement, access-control policies and traffic monitoring in an isolated environment.
-\</p>
+</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white" />
