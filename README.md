@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white" />
   <img src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white" />
   <img src="https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white" />
-  <img src="https://img.shields.io/badge/Linux-nftables-FCC624?logo=linux&logoColor=black" />
+  <img src="https://img.shields.io/badge/Linux-Firewall-FCC624?logo=linux&logoColor=black" />
 </p>
 
 ---
@@ -217,20 +217,22 @@ This project uses an isolated Kali Linux environment running inside VirtualBox.
 
 ## 🗺️ Roadmap
 
-- [x] Isolated enterprise network simulation.
-- [x] nftables firewall configuration.
-- [x] Python firewall policy engine.
-- [x] FastAPI backend and REST endpoints.
-- [x] SQLite traffic event persistence.
-- [x] Initial React dashboard interface.
-- [x] Backend health monitoring integration.
-- [ ] Overview dashboard data integration.
-- [ ] Traffic analytics and visualization.
-- [ ] Live nftables telemetry integration.
-- [ ] Security alert generation and anomaly detection.
-- [ ] Persistent firewall rule storage.
-- [ ] Authentication and role-based access control.
-- [ ] Docker-based deployment.
+| Status | Milestone |
+|:---:|---|
+| ✅ | Isolated enterprise network simulation |
+| ✅ | nftables firewall configuration |
+| ✅ | Python firewall policy engine |
+| ✅ | FastAPI backend and REST endpoints |
+| ✅ | SQLite traffic event persistence |
+| ✅ | Initial React dashboard interface |
+| ✅ | Backend health monitoring integration |
+| ⬜ | Overview dashboard data integration |
+| ⬜ | Traffic analytics and visualization |
+| ⬜ | Live nftables telemetry integration |
+| ⬜ | Security alert generation and anomaly detection |
+| ⬜ | Persistent firewall rule storage |
+| ⬜ | Authentication and role-based access control |
+| ⬜ | Docker-based deployment |
 
 ---
 
