@@ -5,6 +5,25 @@ from backend.main import app
 
 client = TestClient(app)
 
+SAMPLE_OUTPUT = """
+table inet enterprise_fw {
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+        ct state established,related counter packets 22 bytes 1772 accept
+        iifname "fw-lan" oifname "fw-dmz" ip saddr 192.168.10.0/24 ip daddr 192.168.20.2 tcp dport 8080 counter packets 1 bytes 60 accept
+        iifname "fw-lan" oifname "fw-wan" ip saddr 192.168.10.0/24 ip daddr 10.10.10.2 tcp dport 8080 counter packets 1 bytes 60 accept
+        counter packets 13 bytes 780 log prefix "FW-DROP: " flags all drop
+    }
+}
+
+table ip enterprise_nat {
+    chain postrouting {
+        type nat hook postrouting priority srcnat; policy accept;
+        oifname "fw-wan" ip saddr 192.168.10.0/24 counter packets 1 bytes 60 masquerade
+    }
+}
+"""
+
 
 def test_root_endpoint():
     response = client.get("/")
@@ -21,19 +40,8 @@ def test_health_endpoint():
 
 
 def test_firewall_counters_endpoint(tmp_path, monkeypatch):
-    sample_output = """
-    table inet enterprise_fw {
-        chain forward {
-            type filter hook forward priority filter; policy drop;
-            ct state established,related counter packets 9 bytes 714 accept
-            iifname "fw-lan" oifname "fw-dmz" ip saddr 192.168.10.0/24 ip daddr 192.168.20.2 tcp dport 8080 counter packets 1 bytes 60 accept
-            counter packets 8 bytes 480 log prefix "FW-DROP: " flags all drop
-        }
-    }
-    """
-
     sample_file = tmp_path / "nftables_sample.txt"
-    sample_file.write_text(sample_output, encoding="utf-8")
+    sample_file.write_text(SAMPLE_OUTPUT, encoding="utf-8")
 
     monkeypatch.setattr(
         "backend.routes.firewall.FIREWALL_OUTPUT",
@@ -44,11 +52,13 @@ def test_firewall_counters_endpoint(tmp_path, monkeypatch):
 
     assert response.status_code == 200
 
-    data = response.json()["counters"]
+    counters = response.json()["counters"]
 
-    assert data["established_related"]["packets"] == 9
-    assert data["lan_to_dmz"]["packets"] == 1
-    assert data["dropped"]["packets"] == 8
+    assert counters["established_related"]["packets"] == 22
+    assert counters["lan_to_dmz"]["packets"] == 1
+    assert counters["lan_to_wan"]["packets"] == 1
+    assert counters["dropped"]["packets"] == 13
+    assert counters["nat_masquerade"]["packets"] == 1
 
 
 def test_missing_firewall_file(tmp_path, monkeypatch):

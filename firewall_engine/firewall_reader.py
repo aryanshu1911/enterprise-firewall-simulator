@@ -16,16 +16,25 @@ class FirewallReader:
             r"counter packets (\d+) bytes (\d+)\s+accept"
         ),
         "lan_to_dmz": (
-            r'iifname "fw-lan".*?'
-            r'oifname "fw-dmz".*?'
-            r'ip saddr 192\.168\.10\.0/24.*?'
-            r'ip daddr 192\.168\.20\.2.*?'
-            r'tcp dport 8080.*?'
-            r'counter packets (\d+) bytes (\d+)\s+accept'
+            r'iifname "fw-lan"\s+oifname "fw-dmz"\s+'
+            r'ip saddr 192\.168\.10\.0/24\s+'
+            r'ip daddr 192\.168\.20\.2\s+'
+            r'tcp dport 8080\s+counter packets (\d+) bytes (\d+)\s+accept'
+        ),
+        "lan_to_wan": (
+            r'iifname "fw-lan"\s+oifname "fw-wan"\s+'
+            r'ip saddr 192\.168\.10\.0/24\s+'
+            r'ip daddr 10\.10\.10\.2\s+'
+            r'tcp dport 8080\s+counter packets (\d+) bytes (\d+)\s+accept'
         ),
         "dropped": (
             r'counter packets (\d+) bytes (\d+)\s+'
-            r'log prefix "FW-DROP: ".*?drop'
+            r'log prefix "FW-DROP: "\s+flags all drop'
+        ),
+        "nat_masquerade": (
+            r'oifname "fw-wan"\s+'
+            r'ip saddr 192\.168\.10\.0/24\s+'
+            r'counter packets (\d+) bytes (\d+)\s+masquerade'
         ),
     }
 
@@ -39,7 +48,7 @@ class FirewallReader:
         missing_rules = []
 
         for rule_name, pattern in self.PATTERNS.items():
-            match = re.search(pattern, raw_output, re.DOTALL)
+            match = re.search(pattern, raw_output)
 
             if not match:
                 missing_rules.append(rule_name)
